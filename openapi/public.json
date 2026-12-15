@@ -1,0 +1,3471 @@
+{
+  "basePath": "/api/v1",
+  "definitions": {
+    "app.Response": {
+      "description": "The Response struct is used for wrapping the API response with a code, message, and data.",
+      "properties": {
+        "code": {
+          "description": "Code is the HTTP status code or a custom code used to indicate the result of the request\n@example 200",
+          "type": "integer"
+        },
+        "data": {
+          "description": "Data is the response data (can be any object or null)\n@example {\"id\": 1, \"name\": \"John Doe\"}"
+        },
+        "msg": {
+          "description": "Msg is the message that describes the result of the request\n@example \"Request successful\""
+        }
+      },
+      "type": "object"
+    },
+    "espn.Athlete": {
+      "properties": {
+        "age": {
+          "type": "integer"
+        },
+        "display_height": {
+          "type": "string"
+        },
+        "display_name": {
+          "type": "string"
+        },
+        "display_weight": {
+          "type": "string"
+        },
+        "full_name": {
+          "type": "string"
+        },
+        "headshot": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "jersey": {
+          "type": "string"
+        },
+        "position": {
+          "type": "string"
+        },
+        "team": {
+          "$ref": "#/definitions/espn.TeamRef"
+        }
+      },
+      "type": "object"
+    },
+    "espn.AthleteGamelogResponse": {
+      "properties": {
+        "athlete": {
+          "description": "Numeric ESPN athlete id used for the request.",
+          "example": "3139477",
+          "type": "string"
+        },
+        "available_categories": {
+          "description": "Stat views ESPN offers for this athlete; pass one as `category`.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "available_seasons": {
+          "description": "Season years ESPN offers for this athlete; pass one as `season`.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "category": {
+          "description": "Stat view of the log (`batting` or `pitching`). Omitted for sports without views.",
+          "example": "batting",
+          "type": "string"
+        },
+        "column_groups": {
+          "description": "Column groups, when ESPN groups the columns (football). Omitted otherwise.",
+          "items": {
+            "$ref": "#/definitions/espn.StatColumnGroup"
+          },
+          "type": "array"
+        },
+        "columns": {
+          "description": "Table columns in display order.",
+          "items": {
+            "$ref": "#/definitions/espn.StatColumn"
+          },
+          "type": "array"
+        },
+        "count": {
+          "description": "Number of games across all season types. Zero when the athlete played no games that season.",
+          "example": 8,
+          "type": "integer"
+        },
+        "extras": {
+          "description": "Extras carries every member of the upstream response the typed result does not\nmodel, mirroring the upstream object: arrays are aligned by index with the upstream\narrays and hold `null` where an element has nothing extra. Only keys the typed fields do\nnot carry appear here.",
+          "type": "object"
+        },
+        "fetched_at": {
+          "description": "Time the data was fetched, in RFC 3339 UTC.",
+          "type": "string"
+        },
+        "league": {
+          "description": "League key used for the request.",
+          "example": "nfl",
+          "type": "string"
+        },
+        "season": {
+          "description": "Season year the log covers, as ESPN selected it.",
+          "example": "2026",
+          "type": "string"
+        },
+        "season_types": {
+          "description": "Season types in ESPN's order. Empty when the athlete played no games that season.",
+          "items": {
+            "$ref": "#/definitions/espn.GamelogSeasonType"
+          },
+          "type": "array"
+        },
+        "source_url": {
+          "description": "Upstream URL the data was read from.",
+          "type": "string"
+        },
+        "sport": {
+          "description": "Sport key used for the request.",
+          "example": "football",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "espn.AthleteResponse": {
+      "properties": {
+        "athlete": {
+          "$ref": "#/definitions/espn.Athlete"
+        },
+        "extras": {
+          "description": "Extras carries every member of the upstream response the typed result does not\nmodel, mirroring the upstream object: arrays are aligned by index with the upstream\narrays and hold `null` where an element has nothing extra. Only keys the typed fields do\nnot carry appear here.",
+          "type": "object"
+        },
+        "fetched_at": {
+          "type": "string"
+        },
+        "league": {
+          "type": "string"
+        },
+        "source_url": {
+          "type": "string"
+        },
+        "sport": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "espn.AthleteSplitGroup": {
+      "properties": {
+        "display_name": {
+          "description": "Group heading, for example `Outcome`.",
+          "example": "Outcome",
+          "type": "string"
+        },
+        "name": {
+          "description": "Group key, for example `byOutcome`.",
+          "example": "byOutcome",
+          "type": "string"
+        },
+        "splits": {
+          "description": "Split lines in the order ESPN lists them.",
+          "items": {
+            "$ref": "#/definitions/espn.AthleteSplitRow"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "espn.AthleteSplitRow": {
+      "properties": {
+        "abbreviation": {
+          "description": "Short split label, for example `Home`.",
+          "example": "Home",
+          "type": "string"
+        },
+        "display_name": {
+          "description": "Split name ESPN shows, for example `Home` or `vs. Left`.",
+          "example": "Home",
+          "type": "string"
+        },
+        "stats": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Statistic values keyed by column `name`, as display text (for example `2,037` or `67.3`).",
+          "type": "object"
+        }
+      },
+      "type": "object"
+    },
+    "espn.AthleteSplitsResponse": {
+      "properties": {
+        "athlete": {
+          "description": "Numeric ESPN athlete id used for the request.",
+          "example": "3139477",
+          "type": "string"
+        },
+        "available_categories": {
+          "description": "Stat views ESPN offers for this athlete; pass one as `category`.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "available_seasons": {
+          "description": "Season years ESPN offers for this athlete; pass one as `season`.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "category": {
+          "description": "Stat view the table uses, for example `batting` or `per_game`. Omitted for sports without views.",
+          "example": "per_game",
+          "type": "string"
+        },
+        "column_groups": {
+          "description": "Column groups, when ESPN groups the columns (football). Omitted otherwise.",
+          "items": {
+            "$ref": "#/definitions/espn.StatColumnGroup"
+          },
+          "type": "array"
+        },
+        "columns": {
+          "description": "Table columns in display order.",
+          "items": {
+            "$ref": "#/definitions/espn.StatColumn"
+          },
+          "type": "array"
+        },
+        "count": {
+          "description": "Number of split groups returned.",
+          "example": 16,
+          "type": "integer"
+        },
+        "extras": {
+          "description": "Extras carries every member of the upstream response the typed result does not\nmodel, mirroring the upstream object: arrays are aligned by index with the upstream\narrays and hold `null` where an element has nothing extra. Only keys the typed fields do\nnot carry appear here.",
+          "type": "object"
+        },
+        "fetched_at": {
+          "description": "Time the data was fetched, in RFC 3339 UTC.",
+          "type": "string"
+        },
+        "groups": {
+          "description": "Split groups that contain at least one line, in ESPN's order.",
+          "items": {
+            "$ref": "#/definitions/espn.AthleteSplitGroup"
+          },
+          "type": "array"
+        },
+        "league": {
+          "description": "League key used for the request.",
+          "example": "nfl",
+          "type": "string"
+        },
+        "season": {
+          "description": "Season year the table covers, as ESPN selected it.",
+          "example": "2026",
+          "type": "string"
+        },
+        "source_url": {
+          "description": "Upstream URL the data was read from.",
+          "type": "string"
+        },
+        "sport": {
+          "description": "Sport key used for the request.",
+          "example": "football",
+          "type": "string"
+        },
+        "title": {
+          "description": "Table title ESPN shows, for example `2026 Splits`.",
+          "example": "2026 Splits",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "espn.BoxscoreTeam": {
+      "properties": {
+        "home_away": {
+          "description": "Whether the team is the `home` or `away` side.",
+          "type": "string"
+        },
+        "stats": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Team stat totals keyed by stat label, with each value as ESPN displays it.",
+          "type": "object"
+        },
+        "team": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/espn.TeamRef"
+            }
+          ],
+          "description": "Team these stat totals belong to."
+        }
+      },
+      "type": "object"
+    },
+    "espn.Competitor": {
+      "properties": {
+        "home_away": {
+          "description": "Whether the team is the `home` or `away` side.",
+          "example": "home",
+          "type": "string"
+        },
+        "record": {
+          "description": "Team's win-loss record, for example `10-2`.",
+          "example": "10-2",
+          "type": "string"
+        },
+        "score": {
+          "description": "Team's score in the game, as a string.",
+          "example": "27",
+          "type": "string"
+        },
+        "team": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/espn.TeamRef"
+            }
+          ],
+          "description": "Team playing in this game."
+        },
+        "winner": {
+          "description": "Whether this team won the game.",
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "espn.Game": {
+      "properties": {
+        "competitors": {
+          "description": "Both sides of the game, each with team, home or away role and score.",
+          "items": {
+            "$ref": "#/definitions/espn.Competitor"
+          },
+          "type": "array"
+        },
+        "date": {
+          "description": "Scheduled start time of the game in ISO 8601, for example `2026-09-10T20:00Z`.",
+          "type": "string"
+        },
+        "id": {
+          "description": "ESPN event id of the game, for example `401816033`. Use it with the game summary endpoint.",
+          "example": "401816033",
+          "type": "string"
+        },
+        "name": {
+          "description": "Full matchup title of the game, as ESPN shows it.",
+          "type": "string"
+        },
+        "odds": {
+          "description": "Betting lines for the game, one entry per odds provider.",
+          "items": {
+            "$ref": "#/definitions/espn.GameOdds"
+          },
+          "type": "array"
+        },
+        "short_name": {
+          "description": "Short matchup title of the game, as ESPN shows it.",
+          "type": "string"
+        },
+        "status": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/espn.GameStatus"
+            }
+          ],
+          "description": "Current state of the game, such as scheduled, in progress or final."
+        },
+        "venue": {
+          "description": "Name of the stadium or arena where the game is played.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "espn.GameOdds": {
+      "properties": {
+        "details": {
+          "description": "Betting line summary text as the provider shows it, for example `ATL -1.5`.",
+          "type": "string"
+        },
+        "over_under": {
+          "description": "Total points line for the game, as the provider lists it.",
+          "type": "number"
+        },
+        "provider": {
+          "description": "Name of the odds provider that published the line.",
+          "type": "string"
+        },
+        "spread": {
+          "description": "Point spread for the game, as the provider lists it.",
+          "type": "number"
+        }
+      },
+      "type": "object"
+    },
+    "espn.GameStatus": {
+      "properties": {
+        "clock": {
+          "description": "Game clock text as ESPN displays it. Omitted when ESPN gives none.",
+          "type": "string"
+        },
+        "completed": {
+          "description": "Whether the game has finished.",
+          "example": true,
+          "type": "boolean"
+        },
+        "detail": {
+          "description": "Full status text ESPN shows for the game, for example `Final`.",
+          "example": "Final",
+          "type": "string"
+        },
+        "period": {
+          "description": "Current period of the game, such as the quarter, inning or half. Omitted when ESPN gives none.",
+          "type": "integer"
+        },
+        "short_detail": {
+          "description": "Short status text ESPN shows for the game, for example `Final`.",
+          "example": "Final",
+          "type": "string"
+        },
+        "state": {
+          "description": "Game state code as ESPN gives it, for example `pre` before the game or `post` after it.",
+          "example": "post",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "espn.GameSummaryResponse": {
+      "properties": {
+        "boxscore_teams": {
+          "description": "Team stat totals for the game, one entry per team. Omitted when none are available.",
+          "items": {
+            "$ref": "#/definitions/espn.BoxscoreTeam"
+          },
+          "type": "array"
+        },
+        "event": {
+          "description": "ESPN event id that was requested.",
+          "type": "string"
+        },
+        "extras": {
+          "description": "Extras carries every member of the upstream response the typed result does not\nmodel, mirroring the upstream object: arrays are aligned by index with the upstream\narrays and hold `null` where an element has nothing extra. Only keys the typed fields do\nnot carry appear here.",
+          "type": "object"
+        },
+        "fetched_at": {
+          "description": "Time the data was fetched, in UTC (RFC 3339).",
+          "type": "string"
+        },
+        "game": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/espn.Game"
+            }
+          ],
+          "description": "Matchup details for the game: teams, scores and status."
+        },
+        "league": {
+          "description": "League key that was requested, for example `nfl`.",
+          "type": "string"
+        },
+        "odds": {
+          "description": "Betting lines for the game, one entry per odds provider. Omitted when none are available.",
+          "items": {
+            "$ref": "#/definitions/espn.GameOdds"
+          },
+          "type": "array"
+        },
+        "source_url": {
+          "description": "URL the data was read from.",
+          "type": "string"
+        },
+        "sport": {
+          "description": "Sport key that was requested, for example `football`.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "espn.GamelogGame": {
+      "properties": {
+        "at_vs": {
+          "description": "`vs` for a home game, `@` for an away game.",
+          "example": "vs",
+          "type": "string"
+        },
+        "away_team_id": {
+          "description": "ESPN team id of the away side.",
+          "type": "string"
+        },
+        "away_team_score": {
+          "description": "Away side's score.",
+          "type": "string"
+        },
+        "event_id": {
+          "description": "ESPN event id. Use it with the game summary endpoint.",
+          "example": "401873045",
+          "type": "string"
+        },
+        "game_date": {
+          "description": "Game start time in ISO 8601.",
+          "example": "2026-11-08T18:00:00.000+00:00",
+          "type": "string"
+        },
+        "home_team_id": {
+          "description": "ESPN team id of the home side.",
+          "type": "string"
+        },
+        "home_team_score": {
+          "description": "Home side's score.",
+          "type": "string"
+        },
+        "league": {
+          "description": "Competition short name, for example `NFL` or `Premier League`.",
+          "example": "NFL",
+          "type": "string"
+        },
+        "note": {
+          "description": "Note ESPN attaches to the game, such as a playoff round. Omitted when none.",
+          "type": "string"
+        },
+        "opponent": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/espn.GamelogTeam"
+            }
+          ],
+          "description": "Opponent in the game."
+        },
+        "result": {
+          "description": "Result for the athlete's team: `W`, `L`, `T` or `D`, as ESPN gives it.",
+          "example": "W",
+          "type": "string"
+        },
+        "score": {
+          "description": "Final score text, for example `35-12`.",
+          "example": "35-12",
+          "type": "string"
+        },
+        "stats": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "The athlete's statistic values keyed by column `name`, as display text.",
+          "type": "object"
+        },
+        "team": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/espn.GamelogTeam"
+            }
+          ],
+          "description": "Team the athlete played for."
+        },
+        "week": {
+          "description": "Week number for football. Omitted for other sports.",
+          "example": 9,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "espn.GamelogGroup": {
+      "properties": {
+        "display_name": {
+          "description": "Block heading, for example `Regular Season Stats` or `october`.",
+          "example": "Regular Season Stats",
+          "type": "string"
+        },
+        "games": {
+          "description": "Games in this block, most recent first, as ESPN lists them.",
+          "items": {
+            "$ref": "#/definitions/espn.GamelogGame"
+          },
+          "type": "array"
+        },
+        "totals": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Block totals keyed by column `name`. Omitted when ESPN gives none.",
+          "type": "object"
+        }
+      },
+      "type": "object"
+    },
+    "espn.GamelogSeasonType": {
+      "properties": {
+        "display_name": {
+          "description": "Season type heading, for example `2026 Regular Season`.",
+          "example": "2026 Regular Season",
+          "type": "string"
+        },
+        "groups": {
+          "description": "Blocks of games in ESPN's order.",
+          "items": {
+            "$ref": "#/definitions/espn.GamelogGroup"
+          },
+          "type": "array"
+        },
+        "summary": {
+          "description": "Season-type totals or averages. Omitted when ESPN gives none.",
+          "items": {
+            "$ref": "#/definitions/espn.GamelogSummaryLine"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "espn.GamelogSummaryLine": {
+      "properties": {
+        "display_name": {
+          "description": "Line name, for example `Totals` or `Averages`.",
+          "example": "Totals",
+          "type": "string"
+        },
+        "stats": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Values keyed by column `name`.",
+          "type": "object"
+        },
+        "type": {
+          "description": "Line kind as ESPN gives it, for example `total` or `avg`.",
+          "example": "total",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "espn.GamelogTeam": {
+      "properties": {
+        "abbreviation": {
+          "description": "Short team code, for example `NYJ`.",
+          "example": "NYJ",
+          "type": "string"
+        },
+        "display_name": {
+          "description": "Full team name. Omitted for the athlete's own team, which ESPN gives by code only.",
+          "example": "New York Jets",
+          "type": "string"
+        },
+        "id": {
+          "description": "ESPN team id.",
+          "example": "20",
+          "type": "string"
+        },
+        "logo": {
+          "description": "URL of the team logo image.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "espn.NewsArticle": {
+      "properties": {
+        "byline": {
+          "description": "Name of the article's author.",
+          "type": "string"
+        },
+        "description": {
+          "description": "Short summary of the article.",
+          "type": "string"
+        },
+        "headline": {
+          "description": "Article headline as shown on ESPN.",
+          "type": "string"
+        },
+        "link": {
+          "description": "URL of the article on ESPN.",
+          "type": "string"
+        },
+        "published": {
+          "description": "Time the article was published, in ISO 8601.",
+          "type": "string"
+        },
+        "type": {
+          "description": "Article type as ESPN labels it.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "espn.NewsResponse": {
+      "properties": {
+        "articles": {
+          "description": "Recent news articles for the league, one entry per article.",
+          "items": {
+            "$ref": "#/definitions/espn.NewsArticle"
+          },
+          "type": "array"
+        },
+        "count": {
+          "description": "Number of articles returned.",
+          "type": "integer"
+        },
+        "extras": {
+          "description": "Extras carries every member of the upstream response the typed result does not\nmodel, mirroring the upstream object: arrays are aligned by index with the upstream\narrays and hold `null` where an element has nothing extra. Only keys the typed fields do\nnot carry appear here.",
+          "type": "object"
+        },
+        "fetched_at": {
+          "description": "Time the data was fetched, in UTC (RFC 3339).",
+          "type": "string"
+        },
+        "league": {
+          "description": "League key that was requested, for example `nfl`.",
+          "type": "string"
+        },
+        "source_url": {
+          "description": "URL the data was read from.",
+          "type": "string"
+        },
+        "sport": {
+          "description": "Sport key that was requested, for example `football`.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "espn.RankEntry": {
+      "properties": {
+        "current": {
+          "description": "Team's rank in this poll.",
+          "type": "integer"
+        },
+        "points": {
+          "description": "Total poll points the team received. Omitted when ESPN gives none.",
+          "type": "number"
+        },
+        "previous": {
+          "description": "Team's rank in the previous poll. Omitted when ESPN gives none.",
+          "type": "integer"
+        },
+        "record": {
+          "description": "Team's win-loss record, for example `16-0`.",
+          "type": "string"
+        },
+        "team": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/espn.TeamRef"
+            }
+          ],
+          "description": "Team holding this rank."
+        },
+        "trend": {
+          "description": "Change in rank since the previous poll, as ESPN shows it.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "espn.RankingPoll": {
+      "properties": {
+        "name": {
+          "description": "Full poll name, for example `AP Top 25`.",
+          "type": "string"
+        },
+        "ranks": {
+          "description": "Ranked teams in the poll, one entry per rank.",
+          "items": {
+            "$ref": "#/definitions/espn.RankEntry"
+          },
+          "type": "array"
+        },
+        "short_name": {
+          "description": "Short poll name as ESPN shows it.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "espn.RankingsResponse": {
+      "properties": {
+        "extras": {
+          "description": "Extras carries every member of the upstream response the typed result does not\nmodel, mirroring the upstream object: arrays are aligned by index with the upstream\narrays and hold `null` where an element has nothing extra. Only keys the typed fields do\nnot carry appear here.",
+          "type": "object"
+        },
+        "fetched_at": {
+          "description": "Time the data was fetched, in UTC (RFC 3339).",
+          "type": "string"
+        },
+        "league": {
+          "description": "League key that was requested, for example `college-football`.",
+          "type": "string"
+        },
+        "polls": {
+          "description": "Ranking polls published for the league, one entry per poll.",
+          "items": {
+            "$ref": "#/definitions/espn.RankingPoll"
+          },
+          "type": "array"
+        },
+        "season": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/espn.Season"
+            }
+          ],
+          "description": "Season the rankings belong to."
+        },
+        "source_url": {
+          "description": "URL the data was read from.",
+          "type": "string"
+        },
+        "sport": {
+          "description": "Sport key that was requested, for example `football`.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "espn.RosterAthlete": {
+      "properties": {
+        "age": {
+          "description": "Player's age in years.",
+          "type": "integer"
+        },
+        "display_height": {
+          "description": "Player's height as ESPN displays it.",
+          "type": "string"
+        },
+        "display_weight": {
+          "description": "Player's weight as ESPN displays it.",
+          "type": "string"
+        },
+        "experience_years": {
+          "description": "Number of years of experience the player has.",
+          "type": "integer"
+        },
+        "full_name": {
+          "description": "Player's full name.",
+          "type": "string"
+        },
+        "id": {
+          "description": "ESPN athlete id of the player.",
+          "type": "string"
+        },
+        "jersey": {
+          "description": "Player's jersey number, as a string.",
+          "type": "string"
+        },
+        "position": {
+          "description": "Player's position on the team.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "espn.RosterResponse": {
+      "properties": {
+        "athletes": {
+          "description": "Players on the team roster, one entry per player.",
+          "items": {
+            "$ref": "#/definitions/espn.RosterAthlete"
+          },
+          "type": "array"
+        },
+        "coach": {
+          "description": "Name of the team's head coach. Omitted when ESPN lists none.",
+          "type": "string"
+        },
+        "count": {
+          "description": "Number of athletes returned.",
+          "type": "integer"
+        },
+        "extras": {
+          "description": "Extras carries every member of the upstream response the typed result does not\nmodel, mirroring the upstream object: arrays are aligned by index with the upstream\narrays and hold `null` where an element has nothing extra. Only keys the typed fields do\nnot carry appear here.",
+          "type": "object"
+        },
+        "fetched_at": {
+          "description": "Time the data was fetched, in UTC (RFC 3339).",
+          "type": "string"
+        },
+        "league": {
+          "description": "League key that was requested, for example `nfl`.",
+          "type": "string"
+        },
+        "source_url": {
+          "description": "URL the data was read from.",
+          "type": "string"
+        },
+        "sport": {
+          "description": "Sport key that was requested, for example `football`.",
+          "type": "string"
+        },
+        "team": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/espn.TeamRef"
+            }
+          ],
+          "description": "Team the roster belongs to."
+        }
+      },
+      "type": "object"
+    },
+    "espn.ScheduleCompetitor": {
+      "properties": {
+        "home_away": {
+          "description": "Whether the team is the `home` or `away` side.",
+          "example": "home",
+          "type": "string"
+        },
+        "record": {
+          "description": "Team's record after the game, for example `1-0`. Omitted when ESPN gives none.",
+          "example": "1-0",
+          "type": "string"
+        },
+        "score": {
+          "description": "Team's score as display text. Omitted before the game.",
+          "example": "31",
+          "type": "string"
+        },
+        "team": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/espn.TeamRef"
+            }
+          ],
+          "description": "Team playing in this game."
+        },
+        "winner": {
+          "description": "Whether this team won. Omitted before the game and for losers.",
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "espn.ScheduleGame": {
+      "properties": {
+        "broadcasts": {
+          "description": "TV and streaming networks ESPN lists, for example `ESPN`.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "competitors": {
+          "description": "Both sides of the game.",
+          "items": {
+            "$ref": "#/definitions/espn.ScheduleCompetitor"
+          },
+          "type": "array"
+        },
+        "date": {
+          "description": "Scheduled start time in ISO 8601.",
+          "example": "2026-09-15T00:15Z",
+          "type": "string"
+        },
+        "id": {
+          "description": "ESPN event id. Use it with the game summary endpoint.",
+          "example": "401872931",
+          "type": "string"
+        },
+        "name": {
+          "description": "Game name, for example `Denver Broncos at Kansas City Chiefs`.",
+          "type": "string"
+        },
+        "neutral_site": {
+          "description": "Whether the game is at a neutral site.",
+          "type": "boolean"
+        },
+        "season_type": {
+          "description": "Season type code of the game: 1 preseason, 2 regular season, 3 postseason.",
+          "example": 2,
+          "type": "integer"
+        },
+        "short_name": {
+          "description": "Short game name, for example `DEN @ KC`.",
+          "example": "DEN @ KC",
+          "type": "string"
+        },
+        "status": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/espn.GameStatus"
+            }
+          ],
+          "description": "Game status."
+        },
+        "venue": {
+          "description": "Venue name. Omitted when ESPN gives none.",
+          "example": "Arrowhead Stadium",
+          "type": "string"
+        },
+        "week": {
+          "description": "Week label, for example `Week 1`. Omitted for sports without weeks.",
+          "example": "Week 1",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "espn.ScoreboardResponse": {
+      "properties": {
+        "count": {
+          "example": 14,
+          "type": "integer"
+        },
+        "day": {
+          "type": "string"
+        },
+        "extras": {
+          "description": "Extras carries every member of the upstream response the typed result does not\nmodel, mirroring the upstream object: arrays are aligned by index with the upstream\narrays and hold `null` where an element has nothing extra. Only keys the typed fields do\nnot carry appear here.",
+          "type": "object"
+        },
+        "fetched_at": {
+          "type": "string"
+        },
+        "games": {
+          "items": {
+            "$ref": "#/definitions/espn.Game"
+          },
+          "type": "array"
+        },
+        "league": {
+          "example": "nfl",
+          "type": "string"
+        },
+        "league_name": {
+          "example": "National Football League",
+          "type": "string"
+        },
+        "season": {
+          "$ref": "#/definitions/espn.Season"
+        },
+        "source_url": {
+          "type": "string"
+        },
+        "sport": {
+          "example": "football",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "espn.Season": {
+      "properties": {
+        "name": {
+          "description": "Season type name as ESPN shows it.",
+          "type": "string"
+        },
+        "type": {
+          "description": "Season type code: 1 preseason, 2 regular season, 3 postseason, 4 offseason.",
+          "example": 2,
+          "type": "integer"
+        },
+        "year": {
+          "description": "Season year, for example `2024`.",
+          "example": 2024,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "espn.StandingsEntry": {
+      "properties": {
+        "note": {
+          "type": "string"
+        },
+        "stats": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        },
+        "team": {
+          "$ref": "#/definitions/espn.TeamRef"
+        }
+      },
+      "type": "object"
+    },
+    "espn.StandingsGroup": {
+      "properties": {
+        "abbreviation": {
+          "type": "string"
+        },
+        "entries": {
+          "items": {
+            "$ref": "#/definitions/espn.StandingsEntry"
+          },
+          "type": "array"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "espn.StandingsResponse": {
+      "properties": {
+        "extras": {
+          "description": "Extras carries every member of the upstream response the typed result does not\nmodel, mirroring the upstream object: arrays are aligned by index with the upstream\narrays and hold `null` where an element has nothing extra. Only keys the typed fields do\nnot carry appear here.",
+          "type": "object"
+        },
+        "fetched_at": {
+          "type": "string"
+        },
+        "groups": {
+          "items": {
+            "$ref": "#/definitions/espn.StandingsGroup"
+          },
+          "type": "array"
+        },
+        "league": {
+          "type": "string"
+        },
+        "league_name": {
+          "type": "string"
+        },
+        "season": {
+          "$ref": "#/definitions/espn.Season"
+        },
+        "source_url": {
+          "type": "string"
+        },
+        "sport": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "espn.StatColumn": {
+      "properties": {
+        "description": {
+          "description": "ESPN's explanation of the statistic. Omitted when ESPN gives none.",
+          "type": "string"
+        },
+        "display_name": {
+          "description": "Full column name, for example `Passing Yards`.",
+          "example": "Passing Yards",
+          "type": "string"
+        },
+        "label": {
+          "description": "Short column header ESPN shows, for example `YDS`.",
+          "example": "YDS",
+          "type": "string"
+        },
+        "name": {
+          "description": "Stable column key, for example `passingYards`. Keys the `stats` map of each row.",
+          "example": "passingYards",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "espn.StatColumnGroup": {
+      "properties": {
+        "count": {
+          "description": "Number of consecutive columns in this group, counted in `columns` order.",
+          "example": 10,
+          "type": "integer"
+        },
+        "display_name": {
+          "description": "Group heading, for example `Passing`.",
+          "example": "Passing",
+          "type": "string"
+        },
+        "name": {
+          "description": "Group key, for example `passing`.",
+          "example": "passing",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "espn.TeamDetail": {
+      "properties": {
+        "abbreviation": {
+          "description": "Short team code, for example `KC`.",
+          "example": "KC",
+          "type": "string"
+        },
+        "alternate_color": {
+          "description": "Team's secondary colour code, as ESPN gives it.",
+          "type": "string"
+        },
+        "color": {
+          "description": "Team's primary colour code, as ESPN gives it.",
+          "type": "string"
+        },
+        "display_name": {
+          "description": "Full team name, for example `Kansas City Chiefs`.",
+          "example": "Kansas City Chiefs",
+          "type": "string"
+        },
+        "id": {
+          "description": "ESPN team id, for example `12`. Use it as the `team` parameter of the team and roster endpoints.",
+          "example": "12",
+          "type": "string"
+        },
+        "location": {
+          "description": "Team's city or region, for example `Kansas City`.",
+          "example": "Kansas City",
+          "type": "string"
+        },
+        "logo": {
+          "description": "URL of the team logo image.",
+          "type": "string"
+        },
+        "name": {
+          "description": "Team nickname without the location, for example `Chiefs`.",
+          "example": "Chiefs",
+          "type": "string"
+        },
+        "record": {
+          "description": "Team's overall win-loss record, for example `10-2`.",
+          "type": "string"
+        },
+        "short_display_name": {
+          "description": "Shortened team name, for example `Chiefs`.",
+          "example": "Chiefs",
+          "type": "string"
+        },
+        "standing_summary": {
+          "description": "Short text describing the team's place in its division or conference standings.",
+          "type": "string"
+        },
+        "uid": {
+          "description": "ESPN's unique identifier string for the team.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "espn.TeamRef": {
+      "properties": {
+        "abbreviation": {
+          "description": "Short team code, for example `KC`.",
+          "example": "KC",
+          "type": "string"
+        },
+        "alternate_color": {
+          "description": "Team's secondary colour code, as ESPN gives it.",
+          "type": "string"
+        },
+        "color": {
+          "description": "Team's primary colour code, as ESPN gives it.",
+          "type": "string"
+        },
+        "display_name": {
+          "description": "Full team name, for example `Kansas City Chiefs`.",
+          "example": "Kansas City Chiefs",
+          "type": "string"
+        },
+        "id": {
+          "description": "ESPN team id, for example `12`. Use it as the `team` parameter of the team and roster endpoints.",
+          "example": "12",
+          "type": "string"
+        },
+        "location": {
+          "description": "Team's city or region, for example `Kansas City`.",
+          "example": "Kansas City",
+          "type": "string"
+        },
+        "logo": {
+          "description": "URL of the team logo image.",
+          "type": "string"
+        },
+        "name": {
+          "description": "Team nickname without the location, for example `Chiefs`.",
+          "example": "Chiefs",
+          "type": "string"
+        },
+        "short_display_name": {
+          "description": "Shortened team name, for example `Chiefs`.",
+          "example": "Chiefs",
+          "type": "string"
+        },
+        "uid": {
+          "description": "ESPN's unique identifier string for the team.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "espn.TeamResponse": {
+      "properties": {
+        "extras": {
+          "description": "Extras carries every member of the upstream response the typed result does not\nmodel, mirroring the upstream object: arrays are aligned by index with the upstream\narrays and hold `null` where an element has nothing extra. Only keys the typed fields do\nnot carry appear here.",
+          "type": "object"
+        },
+        "fetched_at": {
+          "description": "Time the data was fetched, in UTC (RFC 3339).",
+          "type": "string"
+        },
+        "league": {
+          "description": "League key that was requested, for example `nfl`.",
+          "type": "string"
+        },
+        "source_url": {
+          "description": "URL the data was read from.",
+          "type": "string"
+        },
+        "sport": {
+          "description": "Sport key that was requested, for example `football`.",
+          "type": "string"
+        },
+        "team": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/espn.TeamDetail"
+            }
+          ],
+          "description": "Details for the requested team, including record and standing."
+        }
+      },
+      "type": "object"
+    },
+    "espn.TeamScheduleResponse": {
+      "properties": {
+        "bye_week": {
+          "description": "Bye week number (football). Omitted for other sports.",
+          "example": 5,
+          "type": "integer"
+        },
+        "count": {
+          "description": "Number of games returned.",
+          "example": 17,
+          "type": "integer"
+        },
+        "extras": {
+          "description": "Extras carries every member of the upstream response the typed result does not\nmodel, mirroring the upstream object: arrays are aligned by index with the upstream\narrays and hold `null` where an element has nothing extra. Only keys the typed fields do\nnot carry appear here.",
+          "type": "object"
+        },
+        "fetched_at": {
+          "description": "Time the data was fetched, in RFC 3339 UTC.",
+          "type": "string"
+        },
+        "games": {
+          "description": "Games in ESPN's order. Empty when the team has no games of that season type.",
+          "items": {
+            "$ref": "#/definitions/espn.ScheduleGame"
+          },
+          "type": "array"
+        },
+        "league": {
+          "description": "League key used for the request.",
+          "example": "nfl",
+          "type": "string"
+        },
+        "season": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/espn.Season"
+            }
+          ],
+          "description": "Season and season type the schedule covers."
+        },
+        "source_url": {
+          "description": "Upstream URL the data was read from.",
+          "type": "string"
+        },
+        "sport": {
+          "description": "Sport key used for the request.",
+          "example": "football",
+          "type": "string"
+        },
+        "team": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/espn.TeamDetail"
+            }
+          ],
+          "description": "Team the schedule belongs to."
+        }
+      },
+      "type": "object"
+    },
+    "espn.TeamStat": {
+      "properties": {
+        "abbreviation": {
+          "description": "Short label, for example `CMP%`.",
+          "example": "CMP%",
+          "type": "string"
+        },
+        "description": {
+          "description": "ESPN's explanation of the statistic.",
+          "type": "string"
+        },
+        "display_name": {
+          "description": "Full statistic name, for example `Completion Percentage`.",
+          "example": "Completion Percentage",
+          "type": "string"
+        },
+        "display_value": {
+          "description": "Value as display text, for example `67.3`.",
+          "example": "67.3",
+          "type": "string"
+        },
+        "name": {
+          "description": "Stable statistic key, for example `completionPct`.",
+          "example": "completionPct",
+          "type": "string"
+        },
+        "per_game_display_value": {
+          "description": "Per-game value as display text.",
+          "type": "string"
+        },
+        "per_game_value": {
+          "description": "Per-game value. Omitted when ESPN gives none.",
+          "type": "number"
+        },
+        "rank": {
+          "description": "League rank of the value. Omitted when ESPN gives none.",
+          "example": 8,
+          "type": "integer"
+        },
+        "rank_display_value": {
+          "description": "League rank as display text, for example `8th`.",
+          "example": "8th",
+          "type": "string"
+        },
+        "value": {
+          "description": "Numeric value. Omitted when ESPN gives none.",
+          "example": 67.3,
+          "type": "number"
+        }
+      },
+      "type": "object"
+    },
+    "espn.TeamStatCategory": {
+      "properties": {
+        "display_name": {
+          "description": "Category heading, for example `Passing`.",
+          "example": "Passing",
+          "type": "string"
+        },
+        "name": {
+          "description": "Category key, for example `passing`.",
+          "example": "passing",
+          "type": "string"
+        },
+        "stats": {
+          "description": "Statistics in this category.",
+          "items": {
+            "$ref": "#/definitions/espn.TeamStat"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "espn.TeamStatSplit": {
+      "properties": {
+        "abbreviation": {
+          "description": "Short split label.",
+          "type": "string"
+        },
+        "categories": {
+          "description": "Statistic categories of the split.",
+          "items": {
+            "$ref": "#/definitions/espn.TeamStatCategory"
+          },
+          "type": "array"
+        },
+        "name": {
+          "description": "Split name, for example `All Splits` or `vs. Left`.",
+          "example": "All Splits",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "espn.TeamStatsResponse": {
+      "properties": {
+        "extras": {
+          "description": "Extras carries every member of the upstream response the typed result does not\nmodel, mirroring the upstream object: arrays are aligned by index with the upstream\narrays and hold `null` where an element has nothing extra. Only keys the typed fields do\nnot carry appear here.",
+          "type": "object"
+        },
+        "fetched_at": {
+          "description": "Time the data was fetched, in RFC 3339 UTC.",
+          "type": "string"
+        },
+        "league": {
+          "description": "League key used for the request.",
+          "example": "nfl",
+          "type": "string"
+        },
+        "opponent": {
+          "description": "Opponents' totals against the team, with league ranks. ESPN publishes these for football only.",
+          "items": {
+            "$ref": "#/definitions/espn.TeamStatCategory"
+          },
+          "type": "array"
+        },
+        "season": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/espn.Season"
+            }
+          ],
+          "description": "Season and season type the statistics cover."
+        },
+        "source_url": {
+          "description": "Upstream URL the data was read from.",
+          "type": "string"
+        },
+        "splits": {
+          "description": "Additional splits such as home, away or by opponent. ESPN publishes these for baseball only.",
+          "items": {
+            "$ref": "#/definitions/espn.TeamStatSplit"
+          },
+          "type": "array"
+        },
+        "sport": {
+          "description": "Sport key used for the request.",
+          "example": "football",
+          "type": "string"
+        },
+        "team": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/espn.TeamDetail"
+            }
+          ],
+          "description": "Team the statistics belong to."
+        },
+        "totals": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/espn.TeamStatSplit"
+            }
+          ],
+          "description": "Team totals for the season."
+        }
+      },
+      "type": "object"
+    },
+    "espn.TeamsResponse": {
+      "properties": {
+        "count": {
+          "description": "Number of teams returned.",
+          "example": 32,
+          "type": "integer"
+        },
+        "extras": {
+          "description": "Extras carries every member of the upstream response the typed result does not\nmodel, mirroring the upstream object: arrays are aligned by index with the upstream\narrays and hold `null` where an element has nothing extra. Only keys the typed fields do\nnot carry appear here.",
+          "type": "object"
+        },
+        "fetched_at": {
+          "description": "Time the data was fetched, in UTC (RFC 3339).",
+          "type": "string"
+        },
+        "league": {
+          "description": "League key that was requested, for example `nfl`.",
+          "type": "string"
+        },
+        "source_url": {
+          "description": "URL the data was read from.",
+          "type": "string"
+        },
+        "sport": {
+          "description": "Sport key that was requested, for example `football`.",
+          "type": "string"
+        },
+        "teams": {
+          "description": "Teams in the league, one entry per team.",
+          "items": {
+            "$ref": "#/definitions/espn.TeamRef"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "espn.Transaction": {
+      "properties": {
+        "date": {
+          "description": "Date of the move in ISO 8601.",
+          "example": "2026-11-14T08:00Z",
+          "type": "string"
+        },
+        "description": {
+          "description": "Description of the move as ESPN writes it.",
+          "example": "Signed DT Marcus Harris to the active roster.",
+          "type": "string"
+        },
+        "team": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/espn.TeamRef"
+            }
+          ],
+          "description": "Team that made the move. For a team-filtered request it is the requested team."
+        }
+      },
+      "type": "object"
+    },
+    "espn.TransactionsResponse": {
+      "properties": {
+        "count": {
+          "description": "Number of transactions on this page.",
+          "example": 25,
+          "type": "integer"
+        },
+        "extras": {
+          "description": "Extras carries every member of the upstream response the typed result does not\nmodel, mirroring the upstream object: arrays are aligned by index with the upstream\narrays and hold `null` where an element has nothing extra. Only keys the typed fields do\nnot carry appear here.",
+          "type": "object"
+        },
+        "fetched_at": {
+          "description": "Time the data was fetched, in RFC 3339 UTC.",
+          "type": "string"
+        },
+        "league": {
+          "description": "League key used for the request.",
+          "example": "nfl",
+          "type": "string"
+        },
+        "page": {
+          "description": "Page number of this page, starting at 1.",
+          "example": 1,
+          "type": "integer"
+        },
+        "page_count": {
+          "description": "Number of pages available.",
+          "example": 89,
+          "type": "integer"
+        },
+        "page_size": {
+          "description": "Transactions per page.",
+          "example": 25,
+          "type": "integer"
+        },
+        "season": {
+          "description": "Season year of the transactions.",
+          "example": 2026,
+          "type": "integer"
+        },
+        "source_url": {
+          "description": "Upstream URL the data was read from.",
+          "type": "string"
+        },
+        "sport": {
+          "description": "Sport key used for the request.",
+          "example": "football",
+          "type": "string"
+        },
+        "team": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/espn.TeamRef"
+            }
+          ],
+          "description": "Team the page is filtered to. Omitted for the whole league."
+        },
+        "total": {
+          "description": "Total transactions across all pages.",
+          "example": 2204,
+          "type": "integer"
+        },
+        "transactions": {
+          "description": "Transactions on this page, newest first. Empty past the last page or when the league publishes none.",
+          "items": {
+            "$ref": "#/definitions/espn.Transaction"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "espn.athleteGamelogResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/espn.AthleteGamelogResponse"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "espn.athleteResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/espn.AthleteResponse"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "espn.athleteSplitsResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/espn.AthleteSplitsResponse"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "espn.gameSummaryResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/espn.GameSummaryResponse"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "espn.newsResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/espn.NewsResponse"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "espn.rankingsResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/espn.RankingsResponse"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "espn.rosterResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/espn.RosterResponse"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "espn.scoreboardResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/espn.ScoreboardResponse"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "espn.standingsResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/espn.StandingsResponse"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "espn.teamResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/espn.TeamResponse"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "espn.teamScheduleResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/espn.TeamScheduleResponse"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "espn.teamStatsResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/espn.TeamStatsResponse"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "espn.teamsResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/espn.TeamsResponse"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "espn.transactionsResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/espn.TransactionsResponse"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    }
+  },
+  "host": "api.crawlora.net",
+  "info": {
+    "contact": {
+      "email": "support@crawlora.net",
+      "name": "API Support",
+      "url": "https://crawlora.net"
+    },
+    "description": "Crawlora is a hosted web-data and SERP API: call documented REST endpoints and get normalized JSON instead of HTML to parse — across search/SERP, maps and local, e-commerce, app stores, social, media and finance. One API key; Crawlora runs the proxy rotation, headless browsers and parsing behind the scenes. Billed pay-on-success: charged only on a successful 2xx response, 1-10 credits per call, with a free tier of 2,000 credits per month and no card. A hosted MCP server (mcp.crawlora.net/mcp) exposes the same catalog as agent tools. Search endpoints accept `q` as a universal alias for whichever search-term parameter they document (`query`, `term`, `keyword`, or Amazon's `k`), so one parameter name works across the whole catalog; an explicitly supplied documented name always wins.",
+    "license": {
+      "name": "Crawlora Terms of Service",
+      "url": "https://crawlora.net/terms"
+    },
+    "termsOfService": "https://crawlora.net/terms",
+    "title": "Crawlora API",
+    "version": "1.2",
+    "x-logo": {
+      "altText": "Crawlora",
+      "backgroundColor": "#FFFFFF",
+      "url": "https://raw.githubusercontent.com/Crawlora-org/crawlora-mcp/main/assets/logo-400x400.png"
+    }
+  },
+  "paths": {
+    "/espn/athlete": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns one athlete's bio/overview (name, position, jersey, physicals, current team). The `sport` enum accepts `football`, `basketball`, `baseball`, `hockey`, and `soccer`. The `league` enum accepts `nfl`, `college-football`, `nba`, `wnba`, `mens-college-basketball`, `womens-college-basketball`, `mlb`, `nhl`, `eng.1`, `esp.1`, `ita.1`, `ger.1`, `fra.1`, `usa.1`, and `uefa.champions`; it must be valid for the chosen sport.",
+        "operationId": "espn-athlete",
+        "parameters": [
+          {
+            "description": "Sport key",
+            "enum": [
+              "football",
+              "basketball",
+              "baseball",
+              "hockey",
+              "soccer"
+            ],
+            "in": "query",
+            "name": "sport",
+            "required": true,
+            "type": "string",
+            "x-example": "football"
+          },
+          {
+            "description": "League key (must be valid for the sport)",
+            "enum": [
+              "nfl",
+              "college-football",
+              "nba",
+              "wnba",
+              "mens-college-basketball",
+              "womens-college-basketball",
+              "mlb",
+              "nhl",
+              "eng.1",
+              "esp.1",
+              "ita.1",
+              "ger.1",
+              "fra.1",
+              "usa.1",
+              "uefa.champions"
+            ],
+            "in": "query",
+            "name": "league",
+            "required": true,
+            "type": "string",
+            "x-example": "nfl"
+          },
+          {
+            "description": "Numeric ESPN athlete (player) id",
+            "in": "query",
+            "name": "athlete",
+            "required": true,
+            "type": "string",
+            "x-example": "3139477"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/espn.athleteResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "ESPN athlete",
+        "tags": [
+          "espn"
+        ]
+      }
+    },
+    "/espn/athlete-gamelog": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns one athlete's game-by-game log for a season, grouped by season type (regular season, postseason, preseason) and by ESPN's blocks within it, such as months. Each game carries the event id, date, home or away, opponent, score, result and the athlete's `stats` map keyed by the column `name` in `columns`, plus block totals and season-type totals or averages. A season the athlete did not play returns an empty `season_types` list. The `sport` enum accepts `football`, `basketball`, `baseball`, `hockey`, and `soccer`. The `league` enum accepts `nfl`, `college-football`, `nba`, `wnba`, `mens-college-basketball`, `womens-college-basketball`, `mlb`, `nhl`, `eng.1`, `esp.1`, `ita.1`, `ger.1`, `fra.1`, `usa.1`, and `uefa.champions`; it must be valid for the chosen sport. The optional `category` enum accepts `batting` and `pitching` and only for baseball. The response lists the seasons ESPN offers for the athlete in `available_seasons`.",
+        "operationId": "espn-athlete-gamelog",
+        "parameters": [
+          {
+            "description": "Sport key",
+            "enum": [
+              "football",
+              "basketball",
+              "baseball",
+              "hockey",
+              "soccer"
+            ],
+            "in": "query",
+            "name": "sport",
+            "required": true,
+            "type": "string",
+            "x-example": "football"
+          },
+          {
+            "description": "League key (must be valid for the sport)",
+            "enum": [
+              "nfl",
+              "college-football",
+              "nba",
+              "wnba",
+              "mens-college-basketball",
+              "womens-college-basketball",
+              "mlb",
+              "nhl",
+              "eng.1",
+              "esp.1",
+              "ita.1",
+              "ger.1",
+              "fra.1",
+              "usa.1",
+              "uefa.champions"
+            ],
+            "in": "query",
+            "name": "league",
+            "required": true,
+            "type": "string",
+            "x-example": "nfl"
+          },
+          {
+            "description": "Numeric ESPN athlete (player) id",
+            "in": "query",
+            "name": "athlete",
+            "required": true,
+            "type": "string",
+            "x-example": "3139477"
+          },
+          {
+            "description": "Four-digit ESPN season year from available_seasons; defaults to the current season",
+            "in": "query",
+            "name": "season",
+            "type": "integer",
+            "x-example": 2025
+          },
+          {
+            "description": "Stat view (baseball only)",
+            "enum": [
+              "batting",
+              "pitching"
+            ],
+            "in": "query",
+            "name": "category",
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/espn.athleteGamelogResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "ESPN athlete game log",
+        "tags": [
+          "espn"
+        ]
+      }
+    },
+    "/espn/athlete-splits": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns one athlete's season splits table as ESPN's player Splits page shows it: the same stat columns broken down by home and away, wins and losses, month, opponent, half or quarter and more (the split families depend on the sport). Each row carries a `stats` map keyed by the column `name` in `columns`. The `sport` enum accepts `football`, `basketball`, `baseball`, and `hockey`; ESPN publishes no soccer splits. The `league` enum accepts `nfl`, `college-football`, `nba`, `wnba`, `mens-college-basketball`, `womens-college-basketball`, `mlb`, and `nhl`; it must be valid for the chosen sport. The optional `category` enum accepts `batting` and `pitching` for baseball, and `per_game`, `total`, and `per_48` for basketball; it is rejected for football and hockey. The response lists the seasons and categories ESPN offers for the athlete in `available_seasons` and `available_categories`.",
+        "operationId": "espn-athlete-splits",
+        "parameters": [
+          {
+            "description": "Sport key",
+            "enum": [
+              "football",
+              "basketball",
+              "baseball",
+              "hockey"
+            ],
+            "in": "query",
+            "name": "sport",
+            "required": true,
+            "type": "string",
+            "x-example": "football"
+          },
+          {
+            "description": "League key (must be valid for the sport)",
+            "enum": [
+              "nfl",
+              "college-football",
+              "nba",
+              "wnba",
+              "mens-college-basketball",
+              "womens-college-basketball",
+              "mlb",
+              "nhl"
+            ],
+            "in": "query",
+            "name": "league",
+            "required": true,
+            "type": "string",
+            "x-example": "nfl"
+          },
+          {
+            "description": "Numeric ESPN athlete (player) id",
+            "in": "query",
+            "name": "athlete",
+            "required": true,
+            "type": "string",
+            "x-example": "3139477"
+          },
+          {
+            "description": "Four-digit ESPN season year from available_seasons; defaults to the current season",
+            "in": "query",
+            "name": "season",
+            "type": "integer",
+            "x-example": 2025
+          },
+          {
+            "description": "Stat view: batting or pitching (baseball); per_game, total or per_48 (basketball)",
+            "enum": [
+              "batting",
+              "pitching",
+              "per_game",
+              "total",
+              "per_48"
+            ],
+            "in": "query",
+            "name": "category",
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/espn.athleteSplitsResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "ESPN athlete season splits",
+        "tags": [
+          "espn"
+        ]
+      }
+    },
+    "/espn/game-summary": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns one game's matchup, betting odds, and boxscore stat totals. The `sport` enum accepts `football`, `basketball`, `baseball`, `hockey`, and `soccer`. The `league` enum accepts `nfl`, `college-football`, `nba`, `wnba`, `mens-college-basketball`, `womens-college-basketball`, `mlb`, `nhl`, `eng.1`, `esp.1`, `ita.1`, `ger.1`, `fra.1`, `usa.1`, and `uefa.champions`; it must be valid for the chosen sport. Get an `event` id from the scoreboard endpoint.",
+        "operationId": "espn-game-summary",
+        "parameters": [
+          {
+            "description": "Sport key",
+            "enum": [
+              "football",
+              "basketball",
+              "baseball",
+              "hockey",
+              "soccer"
+            ],
+            "in": "query",
+            "name": "sport",
+            "required": true,
+            "type": "string",
+            "x-example": "baseball"
+          },
+          {
+            "description": "League key (must be valid for the sport)",
+            "enum": [
+              "nfl",
+              "college-football",
+              "nba",
+              "wnba",
+              "mens-college-basketball",
+              "womens-college-basketball",
+              "mlb",
+              "nhl",
+              "eng.1",
+              "esp.1",
+              "ita.1",
+              "ger.1",
+              "fra.1",
+              "usa.1",
+              "uefa.champions"
+            ],
+            "in": "query",
+            "name": "league",
+            "required": true,
+            "type": "string",
+            "x-example": "mlb"
+          },
+          {
+            "description": "Numeric ESPN event (game) id",
+            "in": "query",
+            "name": "event",
+            "required": true,
+            "type": "string",
+            "x-example": "401816033"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/espn.gameSummaryResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "ESPN game summary",
+        "tags": [
+          "espn"
+        ]
+      }
+    },
+    "/espn/news": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns recent news articles (headline, description, link) for a league. The `sport` enum accepts `football`, `basketball`, `baseball`, `hockey`, and `soccer`. The `league` enum accepts `nfl`, `college-football`, `nba`, `wnba`, `mens-college-basketball`, `womens-college-basketball`, `mlb`, `nhl`, `eng.1`, `esp.1`, `ita.1`, `ger.1`, `fra.1`, `usa.1`, and `uefa.champions`; it must be valid for the chosen sport.",
+        "operationId": "espn-news",
+        "parameters": [
+          {
+            "description": "Sport key",
+            "enum": [
+              "football",
+              "basketball",
+              "baseball",
+              "hockey",
+              "soccer"
+            ],
+            "in": "query",
+            "name": "sport",
+            "required": true,
+            "type": "string",
+            "x-example": "basketball"
+          },
+          {
+            "description": "League key (must be valid for the sport)",
+            "enum": [
+              "nfl",
+              "college-football",
+              "nba",
+              "wnba",
+              "mens-college-basketball",
+              "womens-college-basketball",
+              "mlb",
+              "nhl",
+              "eng.1",
+              "esp.1",
+              "ita.1",
+              "ger.1",
+              "fra.1",
+              "usa.1",
+              "uefa.champions"
+            ],
+            "in": "query",
+            "name": "league",
+            "required": true,
+            "type": "string",
+            "x-example": "nba"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/espn.newsResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "ESPN league news",
+        "tags": [
+          "espn"
+        ]
+      }
+    },
+    "/espn/rankings": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns poll rankings (e.g. AP Top 25) for a college league. Rankings are only published for college leagues: the `sport` enum accepts `football` and `basketball`, and the `league` enum accepts `college-football`, `mens-college-basketball`, and `womens-college-basketball`.",
+        "operationId": "espn-rankings",
+        "parameters": [
+          {
+            "description": "Sport key",
+            "enum": [
+              "football",
+              "basketball"
+            ],
+            "in": "query",
+            "name": "sport",
+            "required": true,
+            "type": "string",
+            "x-example": "football"
+          },
+          {
+            "description": "College league key",
+            "enum": [
+              "college-football",
+              "mens-college-basketball",
+              "womens-college-basketball"
+            ],
+            "in": "query",
+            "name": "league",
+            "required": true,
+            "type": "string",
+            "x-example": "college-football"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/espn.rankingsResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "ESPN poll rankings",
+        "tags": [
+          "espn"
+        ]
+      }
+    },
+    "/espn/scoreboard": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns games (scores, schedule, status, and odds when available) for a sport and league. The `sport` enum accepts `football`, `basketball`, `baseball`, `hockey`, and `soccer`. The `league` enum accepts `nfl`, `college-football`, `nba`, `wnba`, `mens-college-basketball`, `womens-college-basketball`, `mlb`, `nhl`, `eng.1`, `esp.1`, `ita.1`, `ger.1`, `fra.1`, `usa.1`, and `uefa.champions`; it must be valid for the chosen sport. The `seasontype` enum accepts `1` (preseason), `2` (regular season), `3` (postseason), and `4` (offseason).",
+        "operationId": "espn-scoreboard",
+        "parameters": [
+          {
+            "description": "Sport key",
+            "enum": [
+              "football",
+              "basketball",
+              "baseball",
+              "hockey",
+              "soccer"
+            ],
+            "in": "query",
+            "name": "sport",
+            "required": true,
+            "type": "string",
+            "x-example": "football"
+          },
+          {
+            "description": "League key (must be valid for the sport)",
+            "enum": [
+              "nfl",
+              "college-football",
+              "nba",
+              "wnba",
+              "mens-college-basketball",
+              "womens-college-basketball",
+              "mlb",
+              "nhl",
+              "eng.1",
+              "esp.1",
+              "ita.1",
+              "ger.1",
+              "fra.1",
+              "usa.1",
+              "uefa.champions"
+            ],
+            "in": "query",
+            "name": "league",
+            "required": true,
+            "type": "string",
+            "x-example": "nfl"
+          },
+          {
+            "description": "Date or range as YYYYMMDD, YYYYMMDD-YYYYMMDD, or YYYY; defaults to the current scoreboard",
+            "in": "query",
+            "name": "dates",
+            "type": "string",
+            "x-example": "20260910"
+          },
+          {
+            "description": "Week number (football leagues)",
+            "in": "query",
+            "name": "week",
+            "type": "integer",
+            "x-example": 1
+          },
+          {
+            "description": "Season type",
+            "enum": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "in": "query",
+            "name": "seasontype",
+            "type": "integer",
+            "x-example": 2
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/espn.scoreboardResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "ESPN scoreboard",
+        "tags": [
+          "espn"
+        ]
+      }
+    },
+    "/espn/standings": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns league standings grouped by conference/division. The `sport` enum accepts `football`, `basketball`, `baseball`, `hockey`, and `soccer`. The `league` enum accepts `nfl`, `college-football`, `nba`, `wnba`, `mens-college-basketball`, `womens-college-basketball`, `mlb`, `nhl`, `eng.1`, `esp.1`, `ita.1`, `ger.1`, `fra.1`, `usa.1`, and `uefa.champions`; it must be valid for the chosen sport. The `seasontype` enum accepts `1` (preseason), `2` (regular season), and `3` (postseason).",
+        "operationId": "espn-standings",
+        "parameters": [
+          {
+            "description": "Sport key",
+            "enum": [
+              "football",
+              "basketball",
+              "baseball",
+              "hockey",
+              "soccer"
+            ],
+            "in": "query",
+            "name": "sport",
+            "required": true,
+            "type": "string",
+            "x-example": "football"
+          },
+          {
+            "description": "League key (must be valid for the sport)",
+            "enum": [
+              "nfl",
+              "college-football",
+              "nba",
+              "wnba",
+              "mens-college-basketball",
+              "womens-college-basketball",
+              "mlb",
+              "nhl",
+              "eng.1",
+              "esp.1",
+              "ita.1",
+              "ger.1",
+              "fra.1",
+              "usa.1",
+              "uefa.champions"
+            ],
+            "in": "query",
+            "name": "league",
+            "required": true,
+            "type": "string",
+            "x-example": "nfl"
+          },
+          {
+            "description": "Four-digit season year; defaults to the current season",
+            "in": "query",
+            "name": "season",
+            "type": "integer",
+            "x-example": 2024
+          },
+          {
+            "description": "Season type",
+            "enum": [
+              1,
+              2,
+              3
+            ],
+            "in": "query",
+            "name": "seasontype",
+            "type": "integer",
+            "x-example": 2
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/espn.standingsResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "ESPN standings",
+        "tags": [
+          "espn"
+        ]
+      }
+    },
+    "/espn/team": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns one team's detail (identity, colors, record, standing summary). The `sport` enum accepts `football`, `basketball`, `baseball`, `hockey`, and `soccer`. The `league` enum accepts `nfl`, `college-football`, `nba`, `wnba`, `mens-college-basketball`, `womens-college-basketball`, `mlb`, `nhl`, `eng.1`, `esp.1`, `ita.1`, `ger.1`, `fra.1`, `usa.1`, and `uefa.champions`; it must be valid for the chosen sport.",
+        "operationId": "espn-team",
+        "parameters": [
+          {
+            "description": "Sport key",
+            "enum": [
+              "football",
+              "basketball",
+              "baseball",
+              "hockey",
+              "soccer"
+            ],
+            "in": "query",
+            "name": "sport",
+            "required": true,
+            "type": "string",
+            "x-example": "football"
+          },
+          {
+            "description": "League key (must be valid for the sport)",
+            "enum": [
+              "nfl",
+              "college-football",
+              "nba",
+              "wnba",
+              "mens-college-basketball",
+              "womens-college-basketball",
+              "mlb",
+              "nhl",
+              "eng.1",
+              "esp.1",
+              "ita.1",
+              "ger.1",
+              "fra.1",
+              "usa.1",
+              "uefa.champions"
+            ],
+            "in": "query",
+            "name": "league",
+            "required": true,
+            "type": "string",
+            "x-example": "nfl"
+          },
+          {
+            "description": "Team id (numeric) or abbreviation",
+            "in": "query",
+            "name": "team",
+            "required": true,
+            "type": "string",
+            "x-example": "KC"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/espn.teamResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "ESPN team detail",
+        "tags": [
+          "espn"
+        ]
+      }
+    },
+    "/espn/team-roster": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns a team's roster (players with position, jersey, age, and experience) plus head coach. The `sport` enum accepts `football`, `basketball`, `baseball`, `hockey`, and `soccer`. The `league` enum accepts `nfl`, `college-football`, `nba`, `wnba`, `mens-college-basketball`, `womens-college-basketball`, `mlb`, `nhl`, `eng.1`, `esp.1`, `ita.1`, `ger.1`, `fra.1`, `usa.1`, and `uefa.champions`; it must be valid for the chosen sport.",
+        "operationId": "espn-team-roster",
+        "parameters": [
+          {
+            "description": "Sport key",
+            "enum": [
+              "football",
+              "basketball",
+              "baseball",
+              "hockey",
+              "soccer"
+            ],
+            "in": "query",
+            "name": "sport",
+            "required": true,
+            "type": "string",
+            "x-example": "football"
+          },
+          {
+            "description": "League key (must be valid for the sport)",
+            "enum": [
+              "nfl",
+              "college-football",
+              "nba",
+              "wnba",
+              "mens-college-basketball",
+              "womens-college-basketball",
+              "mlb",
+              "nhl",
+              "eng.1",
+              "esp.1",
+              "ita.1",
+              "ger.1",
+              "fra.1",
+              "usa.1",
+              "uefa.champions"
+            ],
+            "in": "query",
+            "name": "league",
+            "required": true,
+            "type": "string",
+            "x-example": "nfl"
+          },
+          {
+            "description": "Team id (numeric) or abbreviation",
+            "in": "query",
+            "name": "team",
+            "required": true,
+            "type": "string",
+            "x-example": "KC"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/espn.rosterResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "ESPN team roster",
+        "tags": [
+          "espn"
+        ]
+      }
+    },
+    "/espn/team-schedule": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns one team's schedule for a season: every game with its event id, date, week, status, venue, TV networks and both sides with scores and records once played, plus the team's record, standing summary and, for football, bye week. A season type with no games returns an empty `games` list. The `sport` enum accepts `football`, `basketball`, `baseball`, `hockey`, and `soccer`. The `league` enum accepts `nfl`, `college-football`, `nba`, `wnba`, `mens-college-basketball`, `womens-college-basketball`, `mlb`, `nhl`, `eng.1`, `esp.1`, `ita.1`, `ger.1`, `fra.1`, `usa.1`, and `uefa.champions`; it must be valid for the chosen sport. The `seasontype` enum accepts `1` (preseason), `2` (regular season), `3` (postseason), and `4` (offseason). For soccer, `fixture=true` returns upcoming fixtures instead of played results; it is rejected for other sports.",
+        "operationId": "espn-team-schedule",
+        "parameters": [
+          {
+            "description": "Sport key",
+            "enum": [
+              "football",
+              "basketball",
+              "baseball",
+              "hockey",
+              "soccer"
+            ],
+            "in": "query",
+            "name": "sport",
+            "required": true,
+            "type": "string",
+            "x-example": "football"
+          },
+          {
+            "description": "League key (must be valid for the sport)",
+            "enum": [
+              "nfl",
+              "college-football",
+              "nba",
+              "wnba",
+              "mens-college-basketball",
+              "womens-college-basketball",
+              "mlb",
+              "nhl",
+              "eng.1",
+              "esp.1",
+              "ita.1",
+              "ger.1",
+              "fra.1",
+              "usa.1",
+              "uefa.champions"
+            ],
+            "in": "query",
+            "name": "league",
+            "required": true,
+            "type": "string",
+            "x-example": "nfl"
+          },
+          {
+            "description": "Team id (numeric) or abbreviation",
+            "in": "query",
+            "name": "team",
+            "required": true,
+            "type": "string",
+            "x-example": "KC"
+          },
+          {
+            "description": "Four-digit ESPN season year; defaults to the current season",
+            "in": "query",
+            "name": "season",
+            "type": "integer",
+            "x-example": 2025
+          },
+          {
+            "description": "Season type",
+            "enum": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "in": "query",
+            "name": "seasontype",
+            "type": "integer",
+            "x-example": 2
+          },
+          {
+            "description": "Soccer only: return upcoming fixtures instead of played results",
+            "in": "query",
+            "name": "fixture",
+            "type": "boolean",
+            "x-example": true
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/espn.teamScheduleResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "ESPN team schedule",
+        "tags": [
+          "espn"
+        ]
+      }
+    },
+    "/espn/team-stats": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns one team's season statistics grouped into categories such as passing, rushing and defense or batting, pitching and fielding. Each statistic has its key, name, value, display value and, where ESPN gives them, per-game values and league ranks. Football responses add the opponents' totals against the team in `opponent`; baseball responses add splits such as home, away and by opponent in `splits`. The `sport` enum accepts `football`, `basketball`, `baseball`, and `hockey`; ESPN publishes no soccer team statistics. The `league` enum accepts `nfl`, `college-football`, `nba`, `wnba`, `mens-college-basketball`, `womens-college-basketball`, `mlb`, and `nhl`; it must be valid for the chosen sport. The `seasontype` enum accepts `1` (preseason), `2` (regular season), `3` (postseason), and `4` (offseason). A team and season without statistics returns not found.",
+        "operationId": "espn-team-stats",
+        "parameters": [
+          {
+            "description": "Sport key",
+            "enum": [
+              "football",
+              "basketball",
+              "baseball",
+              "hockey"
+            ],
+            "in": "query",
+            "name": "sport",
+            "required": true,
+            "type": "string",
+            "x-example": "football"
+          },
+          {
+            "description": "League key (must be valid for the sport)",
+            "enum": [
+              "nfl",
+              "college-football",
+              "nba",
+              "wnba",
+              "mens-college-basketball",
+              "womens-college-basketball",
+              "mlb",
+              "nhl"
+            ],
+            "in": "query",
+            "name": "league",
+            "required": true,
+            "type": "string",
+            "x-example": "nfl"
+          },
+          {
+            "description": "Team id (numeric) or abbreviation",
+            "in": "query",
+            "name": "team",
+            "required": true,
+            "type": "string",
+            "x-example": "KC"
+          },
+          {
+            "description": "Four-digit ESPN season year; defaults to the current season",
+            "in": "query",
+            "name": "season",
+            "type": "integer",
+            "x-example": 2025
+          },
+          {
+            "description": "Season type",
+            "enum": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "in": "query",
+            "name": "seasontype",
+            "type": "integer",
+            "x-example": 2
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/espn.teamStatsResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "ESPN team season statistics",
+        "tags": [
+          "espn"
+        ]
+      }
+    },
+    "/espn/teams": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns the full team list for a sport and league. The `sport` enum accepts `football`, `basketball`, `baseball`, `hockey`, and `soccer`. The `league` enum accepts `nfl`, `college-football`, `nba`, `wnba`, `mens-college-basketball`, `womens-college-basketball`, `mlb`, `nhl`, `eng.1`, `esp.1`, `ita.1`, `ger.1`, `fra.1`, `usa.1`, and `uefa.champions`; it must be valid for the chosen sport.",
+        "operationId": "espn-teams",
+        "parameters": [
+          {
+            "description": "Sport key",
+            "enum": [
+              "football",
+              "basketball",
+              "baseball",
+              "hockey",
+              "soccer"
+            ],
+            "in": "query",
+            "name": "sport",
+            "required": true,
+            "type": "string",
+            "x-example": "basketball"
+          },
+          {
+            "description": "League key (must be valid for the sport)",
+            "enum": [
+              "nfl",
+              "college-football",
+              "nba",
+              "wnba",
+              "mens-college-basketball",
+              "womens-college-basketball",
+              "mlb",
+              "nhl",
+              "eng.1",
+              "esp.1",
+              "ita.1",
+              "ger.1",
+              "fra.1",
+              "usa.1",
+              "uefa.champions"
+            ],
+            "in": "query",
+            "name": "league",
+            "required": true,
+            "type": "string",
+            "x-example": "nba"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/espn.teamsResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "ESPN team list",
+        "tags": [
+          "espn"
+        ]
+      }
+    },
+    "/espn/transactions": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns one page of a league's transaction wire, newest first: signings, releases, trades, practice-squad and injured-list moves, each with its date, ESPN's description and the team. Pass `team` to return only one team's moves. Paging follows ESPN: `page` starts at 1, `limit` sets the page size (1 to 100, default 25), and `total` and `page_count` describe the full list; a page past the end returns an empty list. Leagues ESPN keeps no wire for, such as the soccer leagues, return an empty list. The `sport` enum accepts `football`, `basketball`, `baseball`, `hockey`, and `soccer`. The `league` enum accepts `nfl`, `college-football`, `nba`, `wnba`, `mens-college-basketball`, `womens-college-basketball`, `mlb`, `nhl`, `eng.1`, `esp.1`, `ita.1`, `ger.1`, `fra.1`, `usa.1`, and `uefa.champions`; it must be valid for the chosen sport.",
+        "operationId": "espn-transactions",
+        "parameters": [
+          {
+            "description": "Sport key",
+            "enum": [
+              "football",
+              "basketball",
+              "baseball",
+              "hockey",
+              "soccer"
+            ],
+            "in": "query",
+            "name": "sport",
+            "required": true,
+            "type": "string",
+            "x-example": "football"
+          },
+          {
+            "description": "League key (must be valid for the sport)",
+            "enum": [
+              "nfl",
+              "college-football",
+              "nba",
+              "wnba",
+              "mens-college-basketball",
+              "womens-college-basketball",
+              "mlb",
+              "nhl",
+              "eng.1",
+              "esp.1",
+              "ita.1",
+              "ger.1",
+              "fra.1",
+              "usa.1",
+              "uefa.champions"
+            ],
+            "in": "query",
+            "name": "league",
+            "required": true,
+            "type": "string",
+            "x-example": "nfl"
+          },
+          {
+            "description": "Team id (numeric) or abbreviation to filter to one team",
+            "in": "query",
+            "name": "team",
+            "type": "string",
+            "x-example": "KC"
+          },
+          {
+            "description": "Four-digit ESPN season year; defaults to the current season",
+            "in": "query",
+            "name": "season",
+            "type": "integer",
+            "x-example": 2025
+          },
+          {
+            "description": "1-based page number",
+            "in": "query",
+            "name": "page",
+            "type": "integer",
+            "x-example": 1
+          },
+          {
+            "description": "Transactions per page (1-100, default 25)",
+            "in": "query",
+            "name": "limit",
+            "type": "integer",
+            "x-example": 25
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/espn.transactionsResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "ESPN league transactions",
+        "tags": [
+          "espn"
+        ]
+      }
+    }
+  },
+  "schemes": [
+    "https"
+  ],
+  "securityDefinitions": {
+    "ApiKeyAuth": {
+      "in": "header",
+      "name": "x-api-key",
+      "type": "apiKey"
+    }
+  },
+  "swagger": "2.0",
+  "tags": [
+    {
+      "name": "espn"
+    }
+  ]
+}

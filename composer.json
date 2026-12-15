@@ -1,0 +1,46 @@
+{
+  "name": "crawlora/espn",
+  "description": "PHP client for Crawlora's hosted ESPN API. Access scores, standings, schedules, rosters, player statistics, and sports news.",
+  "keywords": [
+    "crawlora",
+    "api-client",
+    "sdk",
+    "web-scraping",
+    "scraping-api",
+    "espn",
+    "espn-api",
+    "espn-scraper",
+    "espn-data",
+    "espn-scores",
+    "espn-standings",
+    "espn-schedules",
+    "espn-rosters",
+    "espn-player-statistics",
+    "espn-sports-news"
+  ],
+  "type": "library",
+  "license": "MIT",
+  "require": {
+    "php": ">=8.1",
+    "ext-curl": "*",
+    "ext-json": "*"
+  },
+  "autoload": {
+    "psr-4": {
+      "Crawlora\\Espn\\": "php/src/Crawlora/Espn/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "Crawlora\\Espn\\Tests\\": "php/tests/"
+    }
+  },
+  "scripts": {
+    "test": "php php/tests/client_test.php"
+  },
+  "homepage": "https://crawlora.net/?utm_source=packagist&utm_medium=referral&utm_campaign=platform-clients&utm_content=espn-php-homepage",
+  "support": {
+    "source": "https://github.com/Crawlora-org/crawlora-espn",
+    "docs": "https://github.com/Crawlora-org/crawlora-espn/blob/main/php/README.md"
+  }
+}
